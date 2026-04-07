@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders – ElectroZone</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-logo">⚡ Electro<span>Zone</span></a>
+  <div class="nav-actions">
+    <a href="/" class="nav-btn">🏠 <span>Home</span></a>
+    <a href="/cart" class="nav-btn cart-btn">🛒 <span>Cart</span><span class="cart-badge" style="display:none">0</span></a>
+    <button id="userBtn" class="nav-btn" style="display:none">👤 <span></span></button>
+    <button id="logoutBtn" class="nav-btn" style="display:none" onclick="logout()">🚪 <span>Logout</span></button>
+  </div>
+</nav>
+
+<div class="orders-list">
+  <h1 class="page-title">📦 My Orders</h1>
+  <div id="ordersList"><div class="loading"><div class="spinner"></div> Loading orders...</div></div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  async function loadOrders() {
+    const auth = await checkAuth();
+    if (!auth.loggedIn) { window.location.href = '/login?redirect=/orders'; return; }
+
+    const res = await fetch('/api/orders/my');
+    const data = await res.json();
+    const div = document.getElementById('ordersList');
+
+    if (!data.orders.length) {
+      div.innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><h3>No orders yet</h3><p>Your orders will appear here</p><a href="/" class="btn btn-primary">🛍️ Shop Now</a></div>`;
+      return;
+    }
+
+    div.innerHTML = data.orders.map(o => `
+      <div class="order-card">
+        <div class="order-header">
+          <div>
+            <div class="order-id">Order #${o.id}</div>
+            <div class="order-date">${new Date(o.createdAt).toLocaleString('en-IN')}</div>
+            <div style="font-size:0.82rem;color:var(--text3);margin-top:4px">💳 ${o.paymentMethod}</div>
+          </div>
+          <div class="order-status">✅ ${o.status}</div>
+        </div>
+        <div class="order-items">
+          ${o.items.map(i => `
+            <div class="order-item-row">
+              <span>${i.name} × ${i.qty}</span>
+              <span>${formatPrice(i.total)}</span>
+            </div>`).join('')}
+        </div>
+        <div style="font-size:0.8rem;color:var(--text3);margin-bottom:12px">📍 ${o.address}</div>
+        <div class="order-total">
+          <span>Total Paid</span>
+          <span>${formatPrice(o.total)}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  loadOrders();
+</script>
+</body>
+</html>

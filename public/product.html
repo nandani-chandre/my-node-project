@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product – ElectroZone</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-logo">⚡ Electro<span>Zone</span></a>
+  <div class="search-bar">
+    <input type="text" placeholder="Search products...">
+    <button>🔍</button>
+  </div>
+  <div class="nav-actions">
+    <a href="/orders" class="nav-btn"><span>📦</span><span>Orders</span></a>
+    <a href="/cart" class="nav-btn cart-btn">🛒 <span>Cart</span><span class="cart-badge" style="display:none">0</span></a>
+    <a href="/login" id="loginBtn" class="nav-btn primary-btn">🔑 <span>Login</span></a>
+    <button id="userBtn" class="nav-btn" style="display:none" onclick="window.location='/orders'">👤 <span></span></button>
+    <button id="logoutBtn" class="nav-btn" style="display:none" onclick="logout()">🚪</button>
+  </div>
+</nav>
+
+<div style="padding:20px 5%">
+  <a href="/" style="color:var(--text3);font-size:0.88rem">← Back to Products</a>
+</div>
+
+<div class="product-detail" id="productDetail">
+  <div class="loading"><div class="spinner"></div> Loading product...</div>
+</div>
+
+<footer>
+  <div class="footer-bottom"><span>© 2024 ElectroZone</span><span>Made with ❤️ in India</span></div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+  const productId = window.location.pathname.split('/').pop();
+
+  async function loadProduct() {
+    const res = await fetch('/api/products/' + productId);
+    const data = await res.json();
+    if (!data.success) { document.getElementById('productDetail').innerHTML = '<div class="empty-state"><h3>Product not found</h3><a href="/" class="btn btn-primary">Go Home</a></div>'; return; }
+    const p = data.product;
+    const off = Math.round((1 - p.price / p.originalPrice) * 100);
+    document.title = p.name + ' – ElectroZone';
+    document.getElementById('productDetail').innerHTML = `
+      <div class="detail-image">${getEmoji(p.image)}</div>
+      <div class="detail-info">
+        <div class="detail-category">${p.category}</div>
+        <h1 class="detail-name">${p.name}</h1>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <span class="stars" style="color:#ffd600;font-size:1.1rem">${renderStars(p.rating)}</span>
+          <span style="color:var(--text2);font-size:0.9rem">${p.rating} · ${p.reviews.toLocaleString()} reviews</span>
+        </div>
+        <div class="detail-price">${formatPrice(p.price)}</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:20px">
+          <span style="color:var(--text3);text-decoration:line-through;font-size:0.95rem">${formatPrice(p.originalPrice)}</span>
+          <span style="color:var(--success);font-weight:700">${off}% OFF</span>
+          <span style="color:var(--text3);font-size:0.85rem">Stock: ${p.stock} left</span>
+        </div>
+        <p class="detail-desc">${p.description}</p>
+        <div class="detail-specs">
+          <h4>Key Specifications</h4>
+          ${p.specs.map(s => `<span class="spec-tag">${s}</span>`).join('')}
+        </div>
+        <div style="display:flex;gap:14px">
+          <button class="btn btn-primary" style="flex:1" onclick="addToCart(${p.id})">🛒 Add to Cart</button>
+          <a href="/cart" class="btn btn-outline">View Cart</a>
+        </div>
+        <div style="display:flex;gap:20px;margin-top:20px;padding-top:20px;border-top:1px solid var(--border)">
+          <div style="font-size:0.82rem;color:var(--text3)">🚚 Free Delivery</div>
+          <div style="font-size:0.82rem;color:var(--text3)">🔄 10-Day Returns</div>
+          <div style="font-size:0.82rem;color:var(--text3)">✅ Genuine Product</div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function addToCart(productId) {
+    const res = await fetch('/api/cart/add', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ productId, qty: 1 })
+    });
+    const data = await res.json();
+    if (data.success) { showToast('Added to cart! 🛒'); updateCartBadge(); }
+  }
+
+  loadProduct();
+</script>
+</body>
+</html>

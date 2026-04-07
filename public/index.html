@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectroZone – Premium Electronics</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="/" class="nav-logo">⚡ Electro<span>Zone</span></a>
+  <div class="search-bar">
+    <input type="text" placeholder="Search phones, laptops, audio...">
+    <button>🔍</button>
+  </div>
+  <div class="nav-actions">
+    <a href="/orders" class="nav-btn"><span>📦</span><span>Orders</span></a>
+    <a href="/cart" class="nav-btn cart-btn">
+      🛒 <span>Cart</span>
+      <span class="cart-badge" style="display:none">0</span>
+    </a>
+    <a href="/login" id="loginBtn" class="nav-btn primary-btn">🔑 <span>Login</span></a>
+    <button id="userBtn" class="nav-btn" style="display:none" onclick="window.location='/orders'">👤 <span></span></button>
+    <button id="logoutBtn" class="nav-btn" style="display:none" onclick="logout()">🚪 <span>Logout</span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag"><span class="dot"></span> New Arrivals 2024</div>
+    <h1>Premium <em>Electronics</em><br>At Your Fingertips</h1>
+    <p>Discover the latest smartphones, laptops, audio gear and more. Top brands, competitive prices, delivered to your door.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn btn-primary">🛍️ Shop Now</a>
+      <a href="/cart" class="btn btn-outline">🛒 View Cart</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Products</div></div>
+      <div class="stat-item"><div class="stat-num">50K+</div><div class="stat-label">Customers</div></div>
+      <div class="stat-item"><div class="stat-num">4.8★</div><div class="stat-label">Rating</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card"><div class="product-emoji">📱</div><h3>iPhone 15 Pro</h3><p>A17 Pro Chip</p><div class="price">₹1,34,900</div></div>
+    <div class="hero-card"><div class="product-emoji">💻</div><h3>MacBook Pro</h3><p>M3 Pro Chip</p><div class="price">₹1,99,900</div></div>
+    <div class="hero-card"><div class="product-emoji">🎧</div><h3>Sony WH-1000XM5</h3><p>Best ANC</p><div class="price">₹26,990</div></div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<div class="categories">
+  <button class="cat-btn active" data-cat="All">All Products</button>
+  <button class="cat-btn" data-cat="Phones">📱 Phones</button>
+  <button class="cat-btn" data-cat="Laptops">💻 Laptops</button>
+  <button class="cat-btn" data-cat="Audio">🎧 Audio</button>
+  <button class="cat-btn" data-cat="TVs">📺 TVs</button>
+  <button class="cat-btn" data-cat="Tablets">📱 Tablets</button>
+  <button class="cat-btn" data-cat="Cameras">📷 Cameras</button>
+  <button class="cat-btn" data-cat="Wearables">⌚ Wearables</button>
+</div>
+
+<!-- PRODUCTS -->
+<section class="section" id="products">
+  <div class="section-header">
+    <h2 class="section-title">All <span>Products</span></h2>
+    <select class="sort-select" id="sortSelect">
+      <option value="">Sort By</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="rating">Top Rated</option>
+    </select>
+  </div>
+  <div class="products-grid" id="productsGrid">
+    <div class="loading"><div class="spinner"></div> Loading products...</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>⚡ Electro<span>Zone</span></h3>
+      <p>Your one-stop destination for premium electronics. Best prices, genuine products, fast delivery.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="/">Home</a>
+      <a href="/cart">Cart</a>
+      <a href="/orders">My Orders</a>
+      <a href="/login">Login</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="/?category=Phones">Phones</a>
+      <a href="/?category=Laptops">Laptops</a>
+      <a href="/?category=Audio">Audio</a>
+      <a href="/?category=TVs">TVs</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 ElectroZone. All rights reserved.</span>
+    <span>Made with ❤️ in India</span>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+  let currentCategory = 'All', currentSort = '', currentSearch = '';
+
+  // Read URL params
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('search')) currentSearch = urlParams.get('search');
+  if (urlParams.get('category')) {
+    currentCategory = urlParams.get('category');
+  }
+
+  async function loadProducts() {
+    const grid = document.getElementById('productsGrid');
+    grid.innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
+    const params = new URLSearchParams();
+    if (currentCategory !== 'All') params.set('category', currentCategory);
+    if (currentSearch) params.set('search', currentSearch);
+    if (currentSort) params.set('sort', currentSort);
+    const res = await fetch('/api/products?' + params);
+    const data = await res.json();
+    if (!data.products.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>No products found</h3><p>Try a different search or category</p></div>';
+      return;
+    }
+    grid.innerHTML = data.products.map(p => `
+      <div class="product-card" onclick="window.location='/product/${p.id}'">
+        <div class="card-image">
+          ${getEmoji(p.image)}
+          <div class="card-badge ${p.badge?.toLowerCase()}">${p.badge || ''}</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">${p.category}</div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-rating">
+            <span class="stars">${renderStars(p.rating)}</span>
+            <span class="rating-num">${p.rating} (${p.reviews.toLocaleString()})</span>
+          </div>
+          <div class="card-price">
+            <span class="price-main">${formatPrice(p.price)}</span>
+            <span class="price-old">${formatPrice(p.originalPrice)}</span>
+            <span class="price-off">${getDiscount(p.originalPrice, p.price)}% off</span>
+          </div>
+          <button class="add-cart-btn" onclick="addToCart(event, ${p.id})">🛒 Add to Cart</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function addToCart(e, productId) {
+    e.stopPropagation();
+    const btn = e.target;
+    const res = await fetch('/api/cart/add', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ productId, qty: 1 })
+    });
+    const data = await res.json();
+    if (data.success) {
+      btn.textContent = '✅ Added!';
+      btn.classList.add('added');
+      setTimeout(() => { btn.textContent = '🛒 Add to Cart'; btn.classList.remove('added'); }, 2000);
+      showToast('Added to cart!');
+      updateCartBadge();
+    }
+  }
+
+  // Category buttons
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    if (btn.dataset.cat === currentCategory) btn.classList.add('active');
+    else btn.classList.remove('active');
+    btn.addEventListener('click', () => {
+      currentCategory = btn.dataset.cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadProducts();
+    });
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    currentSort = e.target.value;
+    loadProducts();
+  });
+
+  loadProducts();
+</script>
+</body>
+</html>
